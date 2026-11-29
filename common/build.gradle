@@ -1,0 +1,35 @@
+plugins {
+    id 'architectury-plugin'
+    id 'dev.architectury.loom'
+}
+
+// Deliberately no `group`/`version` here: setting either makes Gradle resolve the loader modules'
+// `project(path:, configuration: 'transformProduction*')` dependencies variant-aware, and they
+// then fail to match. The loader modules carry the published coordinates instead.
+architectury { common('fabric', 'neoforge', 'forge') }
+loom {
+    silentMojangMappingsLicense()
+    accessWidenerPath = rootProject.file('common/src/main/resources/puhu.accesswidener')
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${property('minecraft_version')}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${property('fabric_loader_version')}"
+    // Compile-only on purpose: this artifact also carries architectury's own impl classes, and if
+    // it reaches a run alongside architectury-fabric/-neoforge, interface and implementation load
+    // from different jars and every network registration dies with an AbstractMethodError.
+    modCompileOnly "dev.architectury:architectury:${property('architectury_version')}"
+    // Optional at runtime; the vanilla scale attribute is the fallback backend.
+    modCompileOnly "maven.modrinth:pehkui:${property('pehkui_version')}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-Xmaxerrs' << '2000'
+}
+
+java {
+    withSourcesJar()
+    toolchain.languageVersion = JavaLanguageVersion.of(stonecutter.eval(stonecutter.current.version, '>=1.20.5') ? 21 : 17)
+}
+

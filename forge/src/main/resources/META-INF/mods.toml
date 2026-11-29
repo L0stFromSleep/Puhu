@@ -1,0 +1,42 @@
+# Forge 1.20.1 syntax: dependencies use mandatory=, not NeoForge's type=.
+modLoader = "javafml"
+loaderVersion = "${forge_dependency}"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''${mod_description}'''
+
+[[dependencies.'${mod_id}']]
+    modId = "forge"
+    mandatory = true
+    versionRange = "${forge_dependency}"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.'${mod_id}']]
+    modId = "minecraft"
+    mandatory = true
+    versionRange = "${minecraft_dependency}"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.'${mod_id}']]
+    modId = "architectury"
+    mandatory = true
+    versionRange = "${architectury_dependency}"
+    ordering = "AFTER"
+    side = "BOTH"
+
+[[dependencies.'${mod_id}']]
+    modId = "pehkui"
+    mandatory = false
+    versionRange = "[3.8,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[mixins]]
+config = "puhu.mixins.json"

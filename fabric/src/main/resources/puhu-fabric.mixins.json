@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.lostfromsleep.puhu.fabric.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "PlayerChunkSenderMixin"
+  ],
+  "client": [
+    "GiantModelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

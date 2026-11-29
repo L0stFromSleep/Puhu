@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "puhu",
+  "version": "${version}",
+  "name": "Puhu",
+  "description": "Scale down and mine block pixels; scale up and build with giant blocks.",
+  "authors": [
+    "LostFromSleep"
+  ],
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.lostfromsleep.puhu.fabric.PuhuFabric"
+    ],
+    "client": [
+      "net.lostfromsleep.puhu.fabric.client.PuhuFabricClient"
+    ]
+  },
+  "mixins": [
+    "puhu.mixins.json",
+    "puhu-fabric.mixins.json"
+  ],
+  "accessWidener": "puhu.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.15",
+    "minecraft": "${minecraft_dependency}",
+    "architectury": "${architectury_dependency}",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "pehkui": "*"
+  }
+}

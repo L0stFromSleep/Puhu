@@ -1,0 +1,41 @@
+# Gradle
+.gradle/
+build/
+
+# Minecraft run folder
+runs/
+run/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Other
+graphify-out/
+
+# Python bytecode from the skill toolkits
+__pycache__/
+*.pyc
+
+# Per-run Gradle project caches, so the client and server can build concurrently
+.gradle-build/
+.gradle-client/
+.gradle-server/
+
+# Stonecutter generated per-version sources and its active-branch marker
+*/versions/*/build/
+*/versions/*/src/
+.stonecutter/
+*/versions/*/run/

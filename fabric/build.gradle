@@ -1,0 +1,103 @@
+plugins {
+    id 'architectury-plugin'
+    id 'dev.architectury.loom'
+    id 'maven-publish'
+    id 'com.gradleup.shadow'
+}
+
+architectury { fabric() }
+loom {
+    silentMojangMappingsLicense()
+    // -PpuhuProbe drives a headless client for render checks; see PuhuRenderProbe.
+    runs {
+        server {
+            if (project.hasProperty('puhuProbe')) {
+                vmArg '-Dpuhu.scenes=true'
+            }
+        }
+        client {
+            if (project.hasProperty('puhuProbe')) {
+                vmArg '-Dpuhu.renderProbe=true'
+                vmArg '-Dpuhu.scenes=true'
+                programArgs '--quickPlayMultiplayer', 'localhost:25565', '--width', '1600', '--height', '900'
+            }
+        }
+    }
+    accessWidenerPath = rootProject.file('common/src/main/resources/puhu.accesswidener')
+}
+
+def commonPath = ":common:${stonecutter.current.version}"
+def loaderName = project.parent.name
+def mcVersion = project.name
+def modId = project.property('mod_id')
+
+version = project.property('mod_version')
+group = project.property('mod_group_id')
+
+configurations {
+    common
+    shadowBundle
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    // Loom's dev-run classpath configuration is named per platform; without this, common's
+    // classes are missing at runtime and every mixin in it fails to load.
+    developmentFabric.extendsFrom common
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${property('minecraft_version')}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${property('fabric_loader_version')}"
+    modApi "dev.architectury:architectury-fabric:${property('architectury_version')}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${property('fabric_api_version')}"
+    common(project(path: commonPath, configuration: 'namedElements')) { transitive = false }
+    shadowBundle project(path: commonPath, configuration: 'transformProductionFabric')
+}
+
+processResources {
+    def expansions = [
+            mod_id         : modId,
+            mod_name       : project.property('mod_name'),
+            mod_version    : project.version,
+            mod_license    : project.property('mod_license'),
+            mod_authors    : project.property('mod_authors'),
+            mod_description: project.property('mod_description'),
+            version        : project.version,
+            minecraft_dependency  : project.findProperty('minecraft_dependency') ?: '*',
+            architectury_dependency: project.findProperty('architectury_dependency') ?: '*',
+            forge_dependency      : project.findProperty('forge_dependency') ?: '[0,)',
+    ]
+    // Mixins and the widener live in common, but a dev run only sees this module's resources.
+    from rootProject.file('common/src/main/resources/puhu.mixins.json')
+    from rootProject.file('common/src/main/resources/puhu.accesswidener')
+    inputs.properties expansions
+    filesMatching(['META-INF/neoforge.mods.toml', 'META-INF/mods.toml', 'fabric.mod.json']) {
+        expand expansions
+    }
+}
+
+java {
+    withSourcesJar()
+    toolchain.languageVersion = JavaLanguageVersion.of(stonecutter.eval(stonecutter.current.version, '>=1.20.5') ? 21 : 17)
+}
+
+tasks.named('shadowJar') {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+tasks.named('remapJar') {
+    inputFile.set tasks.named('shadowJar').flatMap { it.archiveFile }
+    archiveClassifier = null
+    archiveBaseName = "${modId}-${loaderName}-${mcVersion}"
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifactId = "${rootProject.name}-${loaderName}-${mcVersion}"
+            artifact(tasks.named('remapJar'))
+            artifact(tasks.named('remapSourcesJar')) { classifier = 'sources' }
+        }
+    }
+}
