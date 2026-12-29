@@ -82,6 +82,15 @@ public final class ScaleAPI {
         ScaleSystem.stackOnZones(source);
     }
 
+    /**
+     * Replaces the box used to check for room when a player grows, for mods whose players can
+     * take bodies bigger than their hitbox (a transformation, say). The default is
+     * {@link Entity#getBoundingBox()}.
+     */
+    public static void setBodyBox(java.util.function.Function<Entity, net.minecraft.world.phys.AABB> box) {
+        ScaleSystem.bodyBox = box;
+    }
+
     /** Adds a zone that scales players standing in it. See {@link ScaleZone}. */
     public static void registerZone(ScaleZone zone) {
         ScaleSystem.registerZone(zone);

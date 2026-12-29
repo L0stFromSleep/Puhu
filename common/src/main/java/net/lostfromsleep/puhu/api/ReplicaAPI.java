@@ -29,6 +29,16 @@ public final class ReplicaAPI {
     private ReplicaAPI() {
     }
 
+    /**
+     * Client side: skips drawing carriers for any frame the check is true, such as a mod's own
+     * reflection or portal pass that re-renders the level.
+     */
+    public static void skipRenderingWhen(java.util.function.BooleanSupplier check) {
+        skipRendering = check;
+    }
+
+    public static java.util.function.BooleanSupplier skipRendering = () -> false;
+
     /** The carrier at pos, or null if the block there is not one. */
     @Nullable
     public static MiniReplicaBlockEntity getCarrier(BlockGetter level, BlockPos pos) {

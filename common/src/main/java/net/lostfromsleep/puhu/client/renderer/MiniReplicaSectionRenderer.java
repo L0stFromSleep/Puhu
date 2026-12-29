@@ -230,6 +230,7 @@ public final class MiniReplicaSectionRenderer {
     // Drawn after translucent terrain, so a carrier's own translucent cells still sort
     // correctly against the world around it.
     public static void onRenderLevel(LevelRenderPass event) {
+        if (net.lostfromsleep.puhu.api.ReplicaAPI.skipRendering.getAsBoolean()) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         if (level == null) return;

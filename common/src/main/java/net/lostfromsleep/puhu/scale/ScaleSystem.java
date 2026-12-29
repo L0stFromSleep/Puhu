@@ -282,10 +282,12 @@ public final class ScaleSystem {
         return roomFor(player, after / now);
     }
 
+    public static java.util.function.Function<net.minecraft.world.entity.Entity, AABB> bodyBox = net.minecraft.world.entity.Entity::getBoundingBox;
+
     // Whether the body, grown by ratio about its feet, fits where it stands.
     private static boolean roomFor(ServerPlayer player, double ratio) {
         if (ratio <= 1.0) return true;
-        AABB box = player.getBoundingBox();
+        AABB box = bodyBox.apply(player);
         double halfWidth = box.getXsize() * ratio / 2.0;
         double height = box.getYsize() * ratio;
         double cx = (box.minX + box.maxX) / 2.0;
@@ -299,8 +301,9 @@ public final class ScaleSystem {
     private static boolean stepOutToGrow(ServerPlayer player, float zoneFactor) {
         float now = Math.max(1.0e-4f, current(player));
         float after = clamp(target(player) / zoneFactor);
-        double width = player.getBbWidth() * after / now;
-        double height = player.getBbHeight() * after / now;
+        AABB box = bodyBox.apply(player);
+        double width = box.getXsize() * after / now;
+        double height = box.getYsize() * after / now;
         net.minecraft.core.BlockPos feet = player.blockPosition();
         double best = Double.MAX_VALUE;
         net.minecraft.world.phys.Vec3 spot = null;
